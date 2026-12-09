@@ -7,7 +7,7 @@
 # 文档必须的 frontmatter 字段（顺序敏感）
 FRONTMATTER_ORDER = [
     "aliases", "类型", "GitHub 链接", "GitHub Star",
-    "使用设备", "使用平台", "创建日期", "更新日期", "必用"
+    "使用设备", "创建日期", "更新日期", "必用"
 ]
 
 # 段顺序（严格）

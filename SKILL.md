@@ -84,7 +84,7 @@ The `类型` field marks the tool's technical form, independent of directory loc
 
 ### Directory Hierarchy Rule
 
-**Format:** `{VAULT_BASE}/01.辅助工具/{L1}/{L2}/{L3}/{L4}/{NN}-{name}.md`
+**Format:** `{VAULT_BASE}/01.辅助工具/{L1}/{L2}/{L3}/{L4}/{NN}.{name}.md`
 
 | Level | Creation condition | Description |
 |-------|-------------------|-------------|
@@ -92,36 +92,36 @@ The `类型` field marks the tool's technical form, independent of directory loc
 | **L2-L4** | Create subdirectory when sub-ability has **≥2** files | Recursive; all 13 types in same directory count as same category |
 
 **Rules:**
-- L1 name: `{NN}-{Chinese ability domain name}` (NN = `01`-`99`), assigned consecutively by pinyin sort, for display ordering
-- L2/L3/L4 name: `{NN}-{Chinese sub-ability domain name}`, NN assigned independently per parent directory
-- L1's `NN-` prefix is for directory ordering; file `NN-` is independent per directory — they don't conflict
+- L1 name: `{NN}.{Ability domain name}` (NN = `01`-`99`; Chinese or the official English domain name). Allocate the next free NN; never renumber existing siblings just to fill a gap
+- L2/L3/L4 name: `{NN}.{Sub-ability domain name}`, NN assigned independently per parent directory
+- **Subdirectories and direct `.md` files in the same parent share one NN sequence** — every number must be unique within that parent. Subdirectories occupy their numbers, so documents placed directly in the parent start after the last subdirectory (e.g. `01.AI Agent/` has subdirs `01`-`04` and direct docs `05.CC-Switch.md` … `11.Goal-Prompt-Builder.md`)
 - No technical type restriction; all 13 types in the same directory count as same category
 
 **Pre-creation check:** When a directory has ≥2 files belonging to the same sub-ability domain, create a subdirectory:
 1. Ensure each file's `aliases` contains the Chinese sub-ability domain name (without NN prefix); append if missing
 2. Extract Chinese domain names from files (may have multiple, e.g. `视频制作`, `语音合成`)
-3. Create `{NN}-{Chinese sub-ability domain name}` subdirectory for each domain; NN assigned consecutively by pinyin
+3. Create `{NN}.{Chinese sub-ability domain name}` subdirectory for each domain; NN = next free number in that parent (counting both existing subdirectories and direct files)
 4. Existing docs: move into subdirectory, reassign numbers by GitHub stars descending
-5. New docs: name as `{NN}-{English-name}.md`, NN continues from current directory's max number
+5. New docs: name as `{NN}.{English-name}.md`, NN continues from the parent's max number (subdirectories and files share the sequence)
 
 **Hard threshold — no discretion:** the ≥2 condition is mechanical, not advisory. When 2+ files in the same directory share a sub-ability domain, split — even if the resulting subdirectory holds only 2 files, and even if you judge the directory "small enough". Do not balance "avoid fragmentation" against the rule; a 2-file subdirectory is correct output. After each operation, re-scan all directories (L2→L4) for remaining clusters.
 
 ### Naming Rule
 
-**Format:** `{NN}-{English-name}.md`
+**Format:** `{NN}.{English-name}.md`
 - `NN`: Two-digit number (`01`, `02`...`99`)
 - `English-name`: PascalCase, hyphen-separated, English only
-- Example: `12-Playwright.md`, `04-Data-Visualization.md`
+- Example: `12.Playwright.md`, `04.Data-Visualization.md`
 
 **Rules:**
-- Only letters, digits, hyphens, and Chinese in official names
+- Only letters, digits, dots, hyphens, and Chinese in official names
 - Each word starts with uppercase, hyphen-separated (e.g. `Data-Visualization`)
 - Exception: preserve the tool's original official name (e.g. `PyAutoGUI`, `BrowserAct`, `ian-xiaohei-illustrations`), don't force-hyphenate or translate
 - No spaces, no underscores, no other special characters
 - No type suffix: filenames must not contain `-mcp`, `-plugin`, `-skill` — directory path already expresses the type
 - Remove vendor prefix: `opencode-X` → `X`, `vscode-X` → `X`, unless the prefix is part of the official name
-- Template files (`00-*`) are not numbered
-- Each directory is numbered independently (including L3 subdirectories)
+- Index/template files use `00.` and are excluded from the `01+` sequence
+- Each parent directory has its own NN sequence (including L3 subdirectories)
 
 
 ### Alias Rule
@@ -145,7 +145,6 @@ Shared by **Doc Management**, **Tool Deploy**, and **Format Repair** workflows. 
 | `Field order` wrong | Reorder by `{TEMPLATE}`'s frontmatter key order |
 | `类型:` missing | Add as YAML list; values from [Type Rule](#type-rule) |
 | `类型:` not a list | Convert to YAML list: `类型: X` → `类型:\n  - X`; append all values for multiple types |
-| `使用平台:` invalid | Generic tools use `ALL`; Agent-specific tools choose from `OpenCode / Codex / Claude Code / Gemini` separated by ` / `. No `NO`, `N/A` etc. |
 | `使用设备:` format error | Fix to YAML list (`  - Device`) or `N/A` |
 | `使用设备:` missing | Detect current device install status: if installed append device name (skip if exists), if not installed set `N/A` |
 | Booleans not lowercase | Fix: `True` → `true`, `False` → `false`, `Yes` → `yes` |
@@ -211,7 +210,7 @@ SCRIPTS/VALIDATE_SCHEMA.py "{SCOPE}"
 ```
 Run it after any write (create / update / rename / renumber) and include the result (total files / total errors) in the report. A workflow that ends with schema errors is not done.
 
-**Hub index maintenance**: renames, new docs, and category changes must be reflected in `{VAULT_BASE}/00.索引-*.md` (section counts and `[[NN-Name]]` links live there). When a rename breaks links, `grep -rl "\[\[旧名\]\]"` the whole vault — links to `{SCOPE}` docs exist outside `{SCOPE}` too.
+**Hub index maintenance**: renames, new docs, and category changes must be reflected in `{VAULT_BASE}/00.索引-*.md` (section counts and `[[NN.Name]]` links live there). When a rename breaks links, `grep -rl "\[\[旧名\]\]"` the whole vault — links to `{SCOPE}` docs exist outside `{SCOPE}` too.
 
 ### Doc Management Workflow
 
@@ -233,7 +232,7 @@ Determine `{VAULT_BASE}` via [Device → Vault Mapping](#device--vault-mapping).
 
 Search targets:
 - **GitHub link** → extract `owner/repo`, search globally by `GitHub 链接` field across `{SCOPE}`
-- **Tool name** → recursively search `{SCOPE}` all `.md` files, match by filename (without `NN-` prefix) or `aliases`
+- **Tool name** → recursively search `{SCOPE}` all `.md` files, match by filename (without `NN.` prefix) or `aliases`
 - **Multiple tools** → search each tool separately
 - **"所有"** → target is all docs under `{SCOPE}`
 
@@ -242,7 +241,7 @@ Search targets:
 2. Same GitHub repo split across multiple docs (e.g. one repo → 4 sub-skill docs) is a dedup violation: keep the sub-skill split only if each doc has distinct real content; otherwise merge.
 3. Stub docs (abstract is one short sentence, `<details>` blocks contain template-echo text like "提供XX功能") are low-quality: mark `⚠️ stub` and offer F4 content completion.
 4. Move = `mv` + update `aliases[1]` to the new directory's Chinese domain name + renumber by stars + rebuild hub index + schema validation.
-5. **No matching category exists → create a new L1 directory** (`{SCOPE}/{NN}-{中文能力域}` with the next free NN; emoji allowed in L1 names). Do not force a doc into a semantically wrong category just to avoid creating a directory. After creating: place docs inside (renumber by stars), add the new section to `{VAULT_BASE}/00.索引-*.md`, keep L1 numbering gap-free (renumber sibling L1 dirs if a middle number was vacated).
+5. **No matching category exists → create a new L1 directory** (`{SCOPE}/{NN}.{中文能力域}` with the next free NN; emoji allowed in L1 names). Do not force a doc into a semantically wrong category just to avoid creating a directory. After creating: place docs inside (renumber by stars), add the new section to `{VAULT_BASE}/00.索引-*.md`. Never backfill a vacated middle number or renumber existing siblings.
 6. **No catch-all category names.** An L1/L2 name must state the ability domain it collects (e.g. `跨境电商`, `测试质量`) — never a placeholder like `领域技能` / `其他` / `杂项` / `临时`. A "doesn't fit anywhere" doc means either (a) the doc's real ability domain should become its own category, or (b) the doc belongs in an existing category under a different facet. Re-evaluate on every insertion; never let a catch-all absorb new docs.
 
 Results:
@@ -282,10 +281,10 @@ For "更新目录", "重新分类", "重新编号", "重整".
 3. Reclassify by [Directory Hierarchy Rule](#directory-hierarchy-rule):
    - Identify each file's sub-ability domain
    - Create/merge L2-L4 subdirectories
-4. Renumber all files by GitHub stars descending (`NN-English-name.md`)
+4. Renumber all files by GitHub stars descending (`NN.English-name.md`)
 5. Fix filenames and aliases by [Naming Rule](#naming-rule) and [Alias Rule](#alias-rule)
 6. **Do not modify any doc body content**, leave `创建日期`, `更新日期`, `GitHub Star` etc. untouched
-7. **After renumbering**, repair links: update all `[[NN-Name]]` wiki links pointing to renamed files (search the whole vault, not just `{SCOPE}` — the hub index and cross-references live outside it), refresh hub index counts, then run `SCRIPTS/VALIDATE_SCHEMA.py "{SCOPE}"` to confirm 0 errors
+7. **After renumbering**, repair links: update all `[[NN.Name]]` wiki links pointing to renamed files (search the whole vault, not just `{SCOPE}` — the hub index and cross-references live outside it), refresh hub index counts, then run `SCRIPTS/VALIDATE_SCHEMA.py "{SCOPE}"` to confirm 0 errors
 
 ---
 
@@ -295,7 +294,7 @@ Collect the following info:
 - Official README / doc introduction
 - GitHub link and star count (via search engine or GitHub API)
 - Install command
-- Core features, dependencies, `使用平台`
+- Core features, dependencies
 - Known limitations or notes
 
 If GitHub fetch fails, set `GitHub Star: N/A`.
@@ -312,7 +311,7 @@ If GitHub fetch fails, set `GitHub Star: N/A`.
 
 Generate doc with researched data:
 - Read `{TEMPLATE}` to get field order, section structure, and writing rules
-- Fill `GitHub 链接`, `GitHub Star`, intro, core features, `使用平台`
+- Fill `GitHub 链接`, `GitHub Star`, intro, core features
 - Set `创建日期` and `更新日期` to today
 - Set `使用设备` to current device
 
@@ -322,10 +321,10 @@ Check [Directory Hierarchy Rule](#directory-hierarchy-rule) before writing:
   1. Read `GitHub Star` from all existing `.md` files in the target directory (`N/A` sorts last, `0` as number 0)
   2. Sort existing files by stars **descending**, determine where the new file's star count would be inserted
   3. **Renumber all affected files**: target gets `{insertion-NN}`, every subsequent file gets `NN+1` (rename the file)
-  4. Write to `{SCOPE}/{category}/{NN}-{English-name}.md`
+  4. Write to `{SCOPE}/{category}/{NN}.{English-name}.md`
 
 **After any rename**, repair links:
-1. Update all `[[NN-Name]]` links to the renamed docs across the whole vault (at minimum `{SCOPE}`'s hub index)
+1. Update all `[[NN.Name]]` links to the renamed docs across the whole vault (at minimum `{SCOPE}`'s hub index)
 2. Rebuild/refresh the hub index (`{VAULT_BASE}/00.索引-*.md`) row count and section counts
 3. Run `SCRIPTS/VALIDATE_SCHEMA.py "{SCOPE}"` and fix any reported error before reporting done
 
@@ -433,7 +432,7 @@ For each file in scope, check and fix in the following module order:
 
 | Check | Detection | Fix |
 |-------|-----------|-----|
-| Missing fields | Compare against template field list (aliases/类型/GitHub 链接/GitHub Star/使用设备/使用平台/创建日期/更新日期/必用) | Fill missing fields per template |
+| Missing fields | Compare against template field list (aliases/类型/GitHub 链接/GitHub Star/使用设备/创建日期/更新日期/必用) | Fill missing fields per template |
 | Wrong field order | Check order | Reorder per template |
 | Field format error | Date not `YYYY-MM-DD`, `GitHub Star` format wrong, `必用` not boolean | Fix per [Frontmatter Rule](#frontmatter-rule) |
 | Empty field content | `GitHub 链接` is empty/placeholder, `GitHub Star` empty | Mark as `⚠️ pending`, F4 will fix via web search |
@@ -442,7 +441,6 @@ For each file in scope, check and fix in the following module order:
 | `aliases` has duplicates | Parse aliases list, find duplicate values (case-sensitive, ignore ~~ strikethrough marks during comparison) | Remove duplicate entries, keep first occurrence |
 | frontmatter `aliases` strikethrough not deleted | Raw markdown has `~~value~~` in aliases (Obsidian UI shows red strikethrough but content remains) | Remove the entry or clean the `~~` marks |
 | `类型` invalid | Missing, not a list, invalid value | Fix per [Type Rule](#type-rule) |
-| `使用平台` invalid | Generic tool not `ALL`, Agent tool not platform list | Fix per [Frontmatter Rule](#frontmatter-rule) |
 | `使用设备` missing/format error | Not YAML list nor `N/A` | Fix per [Frontmatter Rule](#frontmatter-rule) |
 | Booleans not lowercase | `True`/`False`/`Yes`/`No` | Fix to lowercase |
 | YAML parse error | Frontmatter parse fails | Fix format until it passes |

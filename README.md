@@ -21,12 +21,14 @@ Create `{SKILL_DIR}/SKILL.LOCAL.MD` with your machine's hostname and vault path:
 
 | Hostname | Device | VAULT_BASE |
 |----------|--------|------------|
-| my-hostname | My Mac | /path/to/vault/04.AI相关-🤖 |
+| my-hostname | My Mac | /path/to/vault/10.AI研究 |
 ```
 
 Find your hostname with `hostname -s` (macOS) or `hostname` (Windows). `SKILL.LOCAL.MD` is gitignored and stays on your machine.
 
 The skill only manages documents under `{VAULT_BASE}/01.辅助工具/` (the `{SCOPE}`). Anything elsewhere in the vault (e.g. `02.工具使用/`) is out of scope.
+
+Both directories and documents use the `NN.名称` convention (dot separator, unique within each parent). In `01.辅助工具`, documents and subdirectories share one numbering sequence.
 
 ## Validation
 

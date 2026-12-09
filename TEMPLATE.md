@@ -7,7 +7,6 @@ aliases:                   # 至少 3 条：英文名（Pascal Case 无连词符
 GitHub 链接:               # 必填，格式 https://github.com/owner/repo
 GitHub Star:               # 格式：数字+K，无则填 N/A
 使用设备:                  # 已安装此工具的电脑名
-使用平台:                  # 取值：ALL（通用工具）或 OpenCode / Codex / Claude Code / Gemini，多个用 / 分隔
 创建日期: 2026-05-13       # 首次创建日 YYYY-MM-DD，永不更改
 更新日期: 2026-05-13       # 最后修改日 YYYY-MM-DD
 必用: false                # true = 部署到新设备时自动安装

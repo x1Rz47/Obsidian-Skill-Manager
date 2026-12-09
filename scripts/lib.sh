@@ -511,14 +511,14 @@ parse_star_numeric() {
   echo "-1"
 }
 
-# Validate directory sorting: files must be NN-numbered in GitHub Star descending order
+# Validate directory sorting: files must be NN.-numbered in GitHub Star descending order
 # N/A sorts last; ties broken by filename ascending
 validate_directory_sorting() {
   local dir="$1"
   [ ! -d "$dir" ] && return 0
 
   local files
-  files=$(find "$dir" -maxdepth 1 -name '[0-9][0-9]-*.md' -type f 2>/dev/null | sort)
+  files=$(find "$dir" -maxdepth 1 -name '[0-9][0-9].*.md' -type f 2>/dev/null | sort)
   local count
   count=$(echo "$files" | grep -c .)
   [ "$count" -lt 2 ] && return 0

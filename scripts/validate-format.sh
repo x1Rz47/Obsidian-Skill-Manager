@@ -10,7 +10,7 @@ source "$SCRIPT_DIR/LIB.SH"
 VAULT="${1:-}"
 if [ -z "$VAULT" ]; then
   echo "Usage: $0 <vault_path>"
-  echo "Example: $0 ~/path/to/04.AI相关-🤖/01.辅助工具"
+  echo "Example: $0 ~/path/to/10.AI研究/01.辅助工具"
   exit 1
 fi
 
@@ -80,7 +80,7 @@ while IFS= read -r file; do
   fi
 done < <(find "$VAULT" -name "*.md")
 
-# Validate directory sorting: every directory's files must be NN-numbered in GitHub Star descending order
+# Validate directory sorting: every directory's files must be NN.-numbered in GitHub Star descending order
 sort_errors=0
 while IFS= read -r d; do
   [ -z "$d" ] && continue
